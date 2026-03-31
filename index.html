@@ -1,0 +1,494 @@
+9<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Solo Leveling Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ONBOARDING MODAL -->
+<div id="onboardingModal" class="onboarding-modal">
+  <div class="onboarding-content">
+    <h2>Welcome, Hunter!</h2>
+    <p>Set your name, gender, and theme to start your journey</p>
+
+    <label for="onboardName">Name</label>
+    <input id="onboardName" type="text" placeholder="Enter your name" />
+
+    <div class="onboard-gender">
+      <span>Gender</span>
+      <label><input type="radio" name="onboardGender" value="male" /> Male</label>
+      <label><input type="radio" name="onboardGender" value="female" /> Female</label>
+      <label><input type="radio" name="onboardGender" value="nonbinary" /> Non-binary</label>
+      <label><input type="radio" name="onboardGender" value="unspecified" checked /> Prefer not to say</label>
+    </div>
+
+    <div class="onboard-theme">
+      <span>Theme</span>
+      <div class="theme-select-options">
+        <button onclick="pickOnboardBackground('backsolo')">Blue</button>
+        <button onclick="pickOnboardBackground('backsolo2')">Purple</button>
+        <button onclick="pickOnboardBackground('https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=1920&h=1080&fit=crop&crop=center')">Night</button>
+      </div>
+    </div>
+
+    <button onclick="completeOnboarding()">Start Adventure</button>
+  </div>
+</div>
+
+<!-- TAB NAVIGATION -->
+<div class="tab-navigation">
+  <button class="tab-btn active" onclick="switchTab('dashboard', event)">Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('activities', event)">Activities</button>
+  <button class="tab-btn" onclick="switchTab('personalization', event)">Personalization</button>
+  <button class="tab-btn" onclick="switchTab('profile', event)">Profile</button>
+  <button class="tab-btn" onclick="switchTab('history', event)">History</button>
+  <button class="tab-btn" onclick="switchTab('settings', event)">Settings</button>
+  <button class="tab-btn" onclick="switchTab('about', event)">About</button>
+</div>
+
+<!-- GLOBAL PROFILE HEADER -->
+<div class="global-profile-header">
+  <div class="profile-avatar">
+    <img id="globalProfileImg" src="1.jpg" alt="Profile Picture">
+  </div>
+  <div class="profile-info">
+    <h1 id="globalName">Ryoshi</h1>
+    <div class="profile-stats">
+      <span class="level-info">Level <span id="globalLevel">1</span></span>
+      <span class="rank-info">(<span id="globalRank">E Rank</span>)</span>
+    </div>
+    <p style="margin:4px 0; color:#b0eaff;"><strong>Gender:</strong> <span id="genderDisplay">unspecified</span></p>
+    <div class="profile-title" id="globalRankTitle">Title: Novice</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- DASHBOARD TAB -->
+  <div id="dashboard-tab" class="tab-content active">
+    <!-- PLAYER PANEL -->
+    <div class="panel">
+      <h2 id="name">Ryoshi</h2>
+      <p>Level: <span id="level">1</span> (<span id="rank">E Rank</span>)</p>
+      <p id="rankTitle" style="margin-bottom:10px;">Title: Novice</p>
+      
+      <div class="xp-bar">
+        <div id="xpFill" class="xp-fill"></div>
+      </div>
+
+      <p><span id="xp">0</span> XP</p>
+      <p>Streak: <span id="streak">0</span> 🔥</p>
+      <button onclick="openCharacterModal()">New Character</button>
+      <button onclick="resetStats()">Reset Stats</button>
+    </div>
+
+    <!-- HUNTER STATUS -->
+    <div class="panel">
+      <h3>Hunter Status</h3>
+      <div id="status"></div>
+      <div id="warning"></div>
+      <div id="ai"></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITIES TAB -->
+  <div id="activities-tab" class="tab-content">
+    <!-- DAILY TASKS -->
+    <div class="panel">
+      <h3>Daily Tasks</h3>
+      <div id="taskList">No tasks yet.</div>
+      <p style="color: rgba(255,255,255,0.7); margin-top: 10px;">Tasks auto-refresh at midnight only, manual refresh is disabled.</p>
+    </div>
+
+    <!-- QUESTS -->
+    <div class="panel">
+      <h3>Quests</h3>
+      <button onclick="openQuestModal('knowledge')">Train Knowledge</button>
+      <button onclick="openQuestModal('physical')">Physical Training</button>
+      <button onclick="openQuestModal('productive')">Productive Quest</button>
+      <button onclick="openQuestModal('dark')">Dark Path</button>
+    </div>
+
+    <!-- REST -->
+    <div class="panel">
+      <h3>Rest</h3>
+      <input type="number" id="sleepInput" value="7">
+      <button onclick="logSleep()">Log Rest</button>
+      <br><br>
+      <button onclick="enterSleepMode()">Enter Sleep Mode</button>
+      <button onclick="awaken()">Awaken</button>
+      <button onclick="finalizeAwakening()">Finalize Awakening</button>
+    </div>
+
+    <!-- SUSTENANCE -->
+    <div class="panel">
+      <h3>Sustenance</h3>
+      <input id="foodInput" placeholder="What did you consume?">
+      <button onclick="logFood()">Log Food</button>
+    </div>
+  </div>
+
+  <!-- PERSONALIZATION TAB -->
+  <div id="personalization-tab" class="tab-content">
+    <div class="panel">
+      <h3>🎯 Task Personalization</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Create your personalized task system by defining your goals, daily achievements, and schedule. AI will generate specific workout routines, study timetables, and productivity plans tailored to you.</p>
+      
+      <!-- GOALS INPUT -->
+      <div class="personalization-section">
+        <h4>📋 Your Goals</h4>
+        <textarea id="goalsInput" placeholder="What are your main goals? (e.g., Get fit, Learn programming, Read more books, Build better habits)" rows="3"></textarea>
+      </div>
+      
+      <!-- DAILY ACHIEVEMENTS INPUT -->
+      <div class="personalization-section">
+        <h4>✅ Daily Achievements</h4>
+        <textarea id="achievementsInput" placeholder="What do you want to achieve or do every day? (e.g., Exercise for 30 minutes, Study for 1 hour, Meditate, Drink 8 glasses of water)" rows="3"></textarea>
+      </div>
+      
+      <!-- SCHEDULE INPUT -->
+      <div class="personalization-section">
+        <h4>⏰ Your Schedule</h4>
+        <textarea id="scheduleInput" placeholder="Describe your typical daily schedule (e.g., Wake up at 7AM, Work from 9AM-5PM, Exercise in the evening, Sleep at 11PM)" rows="3"></textarea>
+      </div>
+      
+      <!-- AGE INPUT -->
+      <div class="personalization-section">
+        <h4>🧬 Your Age</h4>
+        <input id="ageInput" type="number" min="10" max="100" placeholder="Enter your age" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid #00aaff; border-radius: 5px; color: #fff;" />
+      </div>
+      
+      <!-- AI TASK GENERATION -->
+      <div class="personalization-section">
+        <h4>🤖 AI Task Generation</h4>
+        <button onclick="generatePersonalizedTasks()" class="generate-btn">Generate My Personalized Tasks</button>
+        <div id="aiTaskPreview" style="margin-top: 15px; display: none;">
+          <h5>Preview of Your Personalized Tasks:</h5>
+          <div id="taskPreviewContent"></div>
+          <button onclick="applyPersonalizedTasks()" style="margin-top: 10px;">Apply These Tasks</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div id="profile-tab" class="tab-content">
+    <div class="profile-main">
+      <!-- PROFILE INFO -->
+      <div class="panel profile-info">
+        <h3>👤 Character Profile</h3>
+        <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">View your hunter stats, inventory, and achievements</p>
+        <div class="profile-details">
+          <div class="profile-picture-large">
+            <img id="profilePicLarge" src="profile1.png" alt="Profile Picture">
+          </div>
+          <div class="profile-text">
+            <p><strong>Name:</strong> <span id="profileName">Hunter</span></p>
+            <p><strong>Level:</strong> <span id="profileLevel">1</span></p>
+            <p><strong>Title:</strong> <span id="profileTitle">Awakened Hunter</span></p>
+            <p><strong>Rank:</strong> <span id="profileRank">E-Rank</span></p>
+            <p><strong>Experience:</strong> <span id="experience">0</span>/100</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="panel">
+        <h3>Stats</h3>
+        <p>Strength: <span id="strength">0</span></p>
+        <p>Intelligence: <span id="intelligence">0</span></p>
+        <p>Endurance: <span id="endurance">0</span></p>
+        <p>Willpower: <span id="willpower">0</span></p>
+      </div>
+    </div>
+
+    <div class="profile-sidebar">
+      <!-- INVENTORY -->
+      <div class="panel">
+        <h3>Inventory</h3>
+        <div id="inventory">No items yet.</div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="panel">
+        <h3>Achievements</h3>
+        <div id="achievements">No achievements yet.</div>
+      </div>
+    </div>
+
+    <div class="image-disclaimer">
+      <p>All images used are not ours and are sourced from various online resources.</p>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="history-tab" class="tab-content">
+    <!-- QUEST LOG -->
+    <div class="panel">
+      <h3>📜 Quest History</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Track your completed quests and daily achievements</p>
+      <div id="questLog">No quests completed.</div>
+      <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <button onclick="clearTodayQuestLog()">Clear Today</button>
+        <button onclick="clearQuestLog()">Clear All Logs</button>
+        <button onclick="updateUI()">Refresh Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="settings-tab" class="tab-content">
+    <!-- PLAYER NAME -->
+    <div class="panel">
+      <h3>👤 Player Settings</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Customize your player name</p>
+      <div class="name-change-section">
+        <label for="playerNameInput" style="display:block; margin-bottom: 8px; color: #ffffff;">Change your player name:</label>
+        <input id="playerNameInput" type="text" placeholder="Enter new name" style="width: 100%; padding: 8px 10px; border: 1px solid #00aaff; border-radius: 6px; background: rgba(0,0,0,0.5); color: white;" />
+        <button style="margin-top: 8px;" onclick="setPlayerName()">Save Name</button>
+      </div>
+    </div>
+
+    <!-- BACKGROUND THEME -->
+    <div class="panel">
+      <h3>🎨 Background Theme</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Customize your background</p>
+      <p style="color: rgba(255,255,255,0.7); font-size: 12px; margin-bottom: 12px;">All images used are not owned by us.</p>
+      <div class="theme-options">
+        <div class="theme-option" onclick="setBackground('backsolo', event)">
+          <img src="backsolo.png" alt="Background 1" class="theme-preview">
+          <p>Theme 1</p>
+        </div>
+        <div class="theme-option" onclick="setBackground('backsolo2', event)">
+          <img src="backsolo2.png" alt="Background 2" class="theme-preview">
+          <p>Theme 2</p>
+        </div>
+        <div class="theme-option" onclick="setBackground('anime-male', event)">
+          <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=300&fit=crop&crop=center" alt="Male Anime Theme" class="theme-preview">
+          <p>Male Anime</p>
+        </div>
+        <div class="theme-option" onclick="setBackground('anime-female', event)">
+          <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=400&h=300&fit=crop&crop=center" alt="Female Anime Theme" class="theme-preview">
+          <p>Female Anime</p>
+        </div>
+      </div>
+      <div class="background-upload-section">
+        <h4>Or upload your own background:</h4>
+        <input type="file" id="backgroundUpload" accept="image/*" onchange="uploadBackground(event)">
+        <button onclick="resetBackground()">Reset to Default</button>
+      </div>
+    </div>
+
+    <!-- COLOR THEME -->
+    <div class="panel">
+      <h3>🎨 Color Theme</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Choose your preferred color scheme</p>
+      <div class="color-theme-options">
+        <div class="color-theme-option" onclick="setColorTheme('blue', event)" data-theme="blue">
+          <div class="color-preview blue-theme"></div>
+          <p>Blue (Default)</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('red', event)" data-theme="red">
+          <div class="color-preview red-theme"></div>
+          <p>Red</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('green', event)" data-theme="green">
+          <div class="color-preview green-theme"></div>
+          <p>Green</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('purple', event)" data-theme="purple">
+          <div class="color-preview purple-theme"></div>
+          <p>Purple</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('orange', event)" data-theme="orange">
+          <div class="color-preview orange-theme"></div>
+          <p>Orange</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('cyan', event)" data-theme="cyan">
+          <div class="color-preview cyan-theme"></div>
+          <p>Cyan</p>
+        </div>
+        <div class="color-theme-option" onclick="setColorTheme('pink', event)" data-theme="pink">
+          <div class="color-preview pink-theme"></div>
+          <p>Pink</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FONT SETTINGS -->
+    <div class="panel">
+      <h3>📝 Font Settings</h3>
+      <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 15px;">Choose your preferred font</p>
+      <div class="font-options">
+        <div class="font-option" onclick="setFont('orbitron', event)" data-font="orbitron">
+          <div class="font-preview" style="font-family: 'Orbitron', sans-serif;">Orbitron (Default)</div>
+        </div>
+        <div class="font-option" onclick="setFont('calibri', event)" data-font="calibri">
+          <div class="font-preview" style="font-family: 'Calibri', sans-serif;">Calibri</div>
+        </div>
+        <div class="font-option" onclick="setFont('arial', event)" data-font="arial">
+          <div class="font-preview" style="font-family: Arial, sans-serif;">Arial</div>
+        </div>
+        <div class="font-option" onclick="setFont('georgia', event)" data-font="georgia">
+          <div class="font-preview" style="font-family: Georgia, serif;">Georgia</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT TAB -->
+    <div id="about-tab" class="tab-content">
+      <div class="panel">
+        <h3>📘 About Solo Leveling Tracker</h3>
+        <p>Welcome to the Solo Leveling Tracker. This app is a habit/quest RPG where every day you complete activities to gain XP, level up, and avoid penalties.</p>
+
+        <h4>How to Use This App</h4>
+        <ol>
+          <li>Open the <strong>Activities</strong> tab to see your daily tasks and take actions: train, rest, eat, and complete quests.</li>
+          <li>Complete as many tasks as possible before midnight to avoid automatic XP penalty (25% of current XP for incomplete tasks).</li>
+          <li>Use the <strong>Dashboard</strong> to track your current XP, level, rank, streak, and status messages.</li>
+          <li>Use the <strong>Profile</strong> tab to customize your avatar, name, and see detailed stats + achievements.</li>
+          <li>Use the <strong>Personalization</strong> tab to create AI-generated workout routines, study timetables, and productivity plans based on your personal goals and schedule.</li>
+          <li>If you close the app, it re-applies missed-day penalties when reopened, so check daily to keep your progress safe.</li>
+        </ol>
+
+        <h4>Full System Overview</h4>
+        <p>This game has six full tabs:</p>
+        <ul>
+          <li><strong>Dashboard</strong>: Shows character name, level, XP, rank, title, streaks, and status effects.</li>
+          <li><strong>Activities</strong>: Daily task list, quest selection, and actions (train, rest, eat, etc.).</li>
+          <li><strong>Personalization</strong>: Create your personalized task system with AI-generated workout routines, study timetables, and productivity plans based on your goals and schedule.</li>
+          <li><strong>Profile</strong>: Detailed profile, stats, inventory, achievements, and personal status.</li>
+          <li><strong>History</strong>: Quest logs per day with previous/today/next navigation.</li>
+          <li><strong>Settings</strong>: Switch background, profile avatar, and change player name.</li>
+        </ul>
+
+        <h4>Core Rules</h4>
+        <ul>
+          <li>XP used for level is tracked globally and grows with task difficulty.</li>
+          <li>Every 120 XP increase raises level by 1; level cap is 100.</li>
+          <li>Ranks are derived from level: E, D, C, B, A, S, SS, SSS; at 100 level it is SSS + Monarch Title.</li>
+          <li>If you have incomplete tasks at midnight, 25% of your current XP is deducted (mandatory penalty).</li>
+          <li>App closed at midnight still triggers retroactive penalties when reopened (missed days also apply penalties for each day closed).</li>
+          <li>Task list auto-refreshes after midnight; manual refresh is disabled in this mode.
+          <li>After level 5, tasks become harder and start giving higher XP and reps (progressive difficulty and reward scaling).</li>
+        </ul>
+
+        <h4>Progression Mechanics</h4>
+        <ul>
+          <li>Total XP needed to reach level 100: 11,880 XP.</li>
+          <li>Experience progress shown as current level XP segment (e.g., 12/120) not total XP.</li>
+          <li>Level-ups animate and show a modal when achieved.</li>
+          <li>Penalty animation and message appear automatically when penalties hit.</li>
+        </ul>
+
+        <h4>Local Storage</h4>
+        <p>Your progress (xp, level, settings, profile picture, background, quest log) is saved in browser localStorage and stays across page refreshes.</p>
+
+        <h4>Notes</h4>
+        <ul>
+          <li>All images used are not owned by us and are sourced from online or user upload.</li>
+          <li>Mobile is supported: touch targets and responsive panel layouts are included.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PROFILE PICTURE -->
+    <div class="panel">
+      <h3>Profile Picture</h3>
+      <div class="profile-picture-section">
+        <div id="currentProfilePic" class="current-profile-pic">
+          <img id="profileImg" src="1.jpg" alt="Profile Picture">
+        </div>
+        <div class="profile-options">
+          <h4>Choose from presets:</h4>
+          <div class="profile-grid">
+            <img src="1.jpg" alt="Profile 1" onclick="setProfilePicture('1.jpg', this)" class="profile-option">
+            <img src="2.webp" alt="Profile 2" onclick="setProfilePicture('2.webp', this)" class="profile-option">
+            <img src="3.jpg" alt="Profile 3" onclick="setProfilePicture('3.jpg', this)" class="profile-option">
+            <img src="4.webp" alt="Profile 4" onclick="setProfilePicture('4.webp', this)" class="profile-option">
+            <img src="5.jpg" alt="Profile 5" onclick="setProfilePicture('5.jpg', this)" class="profile-option">
+            <img src="6.jpg" alt="Profile 6" onclick="setProfilePicture('6.jpg', this)" class="profile-option">
+            <img src="7.jpg" alt="Profile 7" onclick="setProfilePicture('7.jpg', this)" class="profile-option">
+          </div>
+          <h4>Or upload your own:</h4>
+          <input type="file" id="profileUpload" accept="image/*" onchange="uploadProfilePicture(event)">
+          <button onclick="resetProfilePicture()">Reset to Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer style="text-align:center;color:#00aaff;padding:8px;font-family:'Orbitron',sans-serif;">
+  Made by Mr Nathoo
+</footer>
+
+<!-- CHARACTER CREATION MODAL -->
+<div id="charModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeCharacterModal()">&times;</span>
+    <h2>New Character</h2>
+    <form id="charForm" onsubmit="createCharacter(event)">
+      <label for="charName">Character Name:</label>
+      <input type="text" id="charName" required placeholder="Enter name">
+
+      <label>Choose Class:</label>
+      <label><input type="radio" name="charClass" value="productivity" checked> Productivity Mage</label>
+      <label><input type="radio" name="charClass" value="physical"> Physical Assassin</label>
+      <label><input type="radio" name="charClass" value="all"> The All Class</label>
+      <label><input type="radio" name="charClass" value="purification"> Purification</label>
+
+      <button type="submit">Start</button>
+    </form>
+  </div>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div id="levelUpOverlay" class="level-up-overlay">
+  <div class="level-up-card">
+    <div class="level-up-title">SYSTEM</div>
+    <div class="level-up-text">LEVEL UP!</div>
+    <div class="level-up-subtext" id="levelUpDetails">You reached a new power level.</div>
+  </div>
+</div>
+
+<!-- PENALTY OVERLAY -->
+<div id="penaltyOverlay" class="penalty-overlay">
+  <div class="penalty-card">
+    <div id="penaltyDetails">Taking player to penalty zone</div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="questModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">Quest Details</h2>
+    <form id="questForm">
+      <label for="questDesc">Description:</label>
+      <input type="text" id="questDesc" required><br>
+      <label for="duration">Duration (minutes):</label>
+      <input type="number" id="duration" min="1" required><br>
+      <label for="difficulty">Difficulty:</label>
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select><br>
+      <button type="submit">Complete Quest</button>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
